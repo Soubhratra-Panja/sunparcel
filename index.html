@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SunParcel · Rooftop garden studio</title>
+    <meta
+      name="description"
+      content="Trace shadows across your terrace and find a place for each plant. Run a full year of sunlight estimates in your browser."
+    />
+    <link rel="icon" href="sun.svg" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="sun.svg" alt="" width="38" height="38" />SunParcel</div>
+        <span class="tag">Garden studio</span>
+        <div class="spacer"></div>
+        <button class="plain" id="guide">Guide</button>
+        <button class="icon" id="undo" aria-label="Undo" title="Undo">↶</button
+        ><button class="icon" id="redo" aria-label="Redo" title="Redo">↷</button>
+        <button id="files" class="primary">Plan files <span>↗</span></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <span class="eyebrow">SUNLIGHT STUDY</span>
+          <h1 id="name">Kolkata terrace</h1>
+          <div class="small" id="summary"></div>
+        </div>
+        <div class="row site">
+          <button id="setup">Edit site</button
+          ><input type="date" id="date" aria-label="Simulation date" min="1901-01-01" max="2099-12-31" />
+        </div>
+      </div>
+      <div class="columns">
+        <div class="stack">
+          <section class="card picture">
+            <div class="tools">
+              <div class="tabs" id="layers">
+                <button data-layer="live">Shadows</button
+                ><button data-layer="day" aria-pressed="true">Day total</button
+                ><button data-layer="annual">Year mean</button>
+              </div>
+              <button id="view" class="plain">Top view</button>
+            </div>
+            <div class="stage">
+              <canvas
+                width="760"
+                height="464"
+                id="map"
+                tabindex="0"
+                role="application"
+                aria-label="Rooftop. Use arrow keys to inspect cells and Enter to select or move."
+              ></canvas>
+              <div id="hover" hidden></div>
+              <div id="badge" class="floating"></div>
+              <button class="floating" id="editBlocks">Structures</button>
+            </div>
+            <div class="legend" id="legend">
+              <span>0 h</span>
+              <div class="spectrum"></div>
+              <span>12+ h</span><strong>Direct sunlight</strong>
+            </div>
+            <div class="clock">
+              <button id="play" aria-label="Play shadows" title="Play shadows">▶</button
+              ><output id="time"></output>
+              <div class="rail">
+                <input
+                  type="range"
+                  id="minute"
+                  min="0"
+                  max="1439"
+                  step="1"
+                  value="540"
+                  aria-label="Local minute"
+                />
+                <div class="ruler">
+                  <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+                </div>
+              </div>
+              <div class="readout" id="angle"></div>
+            </div>
+          </section>
+          <section class="card insights">
+            <div class="row spread">
+              <div>
+                <div class="eyebrow">TILE INSPECTOR</div>
+                <h2 id="tile"></h2>
+              </div>
+              <button id="onTile">Place here</button>
+            </div>
+            <div class="row spread result"><strong id="hours"></strong><span id="current"></span></div>
+            <div id="track" aria-hidden="true"></div>
+            <div class="ruler">
+              <span>Midnight</span><span>6 am</span><span>Noon</span><span>6 pm</span
+              ><span>Midnight</span>
+            </div>
+            <div id="windows" class="small"></div>
+            <details id="impact">
+              <summary>What casts shade here?</summary>
+              <div id="shades"></div>
+            </details>
+            <h3>Monthly average <small>hours per day</small></h3>
+            <div id="months"></div>
+          </section>
+        </div>
+        <aside class="stack">
+          <section class="card plants">
+            <div class="row spread">
+              <h2>Plant collection</h2>
+              <button class="plain green" id="add">＋ Add plant</button>
+            </div>
+            <p class="small">Choose a pot to move it or edit its light target.</p>
+            <div id="pots"></div>
+            <div id="selection"></div>
+            <div class="section">
+              <div class="row spread">
+                <h3>Placement planner</h3>
+                <button id="period" class="plain green">Full year</button>
+              </div>
+              <div class="row spread">
+                <span class="small">Days within target</span><b id="score"></b>
+              </div>
+              <div id="gauge"><div></div></div>
+              <p class="small" id="explain"></p>
+              <button class="primary wide" id="solve">Find best positions <span>→</span></button>
+            </div>
+          </section>
+          <section class="card" id="versus">
+            <div class="row spread">
+              <h2>Compare layouts</h2>
+              <button id="saveBase" class="plain green">Pin current</button>
+            </div>
+            <div id="delta"></div>
+          </section>
+          <section class="card note">
+            <h3>About these estimates</h3>
+            <p>
+              SunParcel models clear skies at tile centres. It ignores clouds, reflections and shade from
+              the plants themselves. Plant targets are editable examples. Check your actual light before
+              moving pots.
+            </p>
+            <button id="example" class="plain">Restore example</button>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        <span id="storage"></span
+        ><a href="https://github.com/Soubhratra-Panja/sunparcel">Source &amp; model ↗</a>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <form id="form">
+        <div class="row spread">
+          <h2 id="modalTitle"></h2>
+          <button class="icon" id="close" aria-label="Close" type="button">×</button>
+        </div>
+        <div id="content"></div>
+        <p role="alert" id="error"></p>
+        <div class="row end" id="submitRow">
+          <button class="primary" id="submit" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <input id="upload" type="file" accept="application/json,.json" hidden />
+    <script src="solar.js"></script>
+    <script src="scene.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
